@@ -1,0 +1,34 @@
+apiVersion: gateway.k8s.aws/v1beta1
+kind: TargetGroupConfiguration
+metadata:
+  name: {{ resource_name }}-tg-config
+  namespace: {{ namespace }}
+spec:
+  targetReference:
+    group: ""
+    kind: Service
+    name: {{ resource_name }}
+  defaultConfiguration:
+    targetType: ip
+---
+
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: {{ resource_name }}-route
+  namespace: {{ namespace }}
+spec:
+  parentRefs:
+    - name: devyopsy-gateway
+      namespace: app
+      sectionName: https
+  hostnames:
+    - "{{ host }}"
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: {{ resource_name }}
+          port: 80
